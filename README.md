@@ -5,7 +5,9 @@ One-page marketing site for [Electric Sundae](https://electric-sundae.com/), an 
 ## Files
 
 - `index.html` — the whole page (the inline script sets the footer year and flips flavor descriptions below their card when they'd run off the top of the viewport)
+- `nutrition.html` — nutrition facts for each flavor, linked from the homepage
 - `styles.css` — all styling; no framework
+- `flavors/` — photos shown in each flavor card on the homepage
 - `logo_long.webp`, `logo_small.webp`, `logo_long_stacked.webp` — logos
 
 ## Deployment (GitHub Pages)
