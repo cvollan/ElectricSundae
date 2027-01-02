@@ -131,7 +131,20 @@
     <section id="book" class="panel panel-book">
       <h2>Let's Bring Electric Sundae to Your Event</h2>
       <p>Tell us your event date, location, and guest count.</p>
-      <a class="btn btn-primary" href="mailto:cameron@electric-sundae.com">Request a Quote</a>
+      <form class="quote-form" id="quote-form" action="https://formsubmit.co/cameron@electric-sundae.com" method="POST">
+        <input type="hidden" name="_subject" value="New quote request from electric-sundae.com" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_next" value="https://electric-sundae.com/?sent=1#book" />
+        <input type="text" name="_honey" class="quote-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label for="quote-email">Your email</label>
+        <input type="email" id="quote-email" name="email" autocomplete="email" required placeholder="you@example.com" />
+        <label for="quote-message">Your request</label>
+        <textarea id="quote-message" name="message" rows="6" required
+          placeholder="Event date, location, guest count, and anything else we should know."></textarea>
+        <button type="submit" class="btn btn-primary">Send Request</button>
+        <p class="quote-status" id="quote-status" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </main>
 
@@ -141,6 +154,34 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Send the quote form without leaving the page; falls back to a normal form post without JavaScript.
+    const quoteForm = document.getElementById("quote-form");
+    const quoteStatus = document.getElementById("quote-status");
+    if (new URLSearchParams(location.search).has("sent")) {
+      quoteStatus.textContent = "Thanks! Your request was sent. We'll reply by email soon.";
+    }
+    quoteForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = quoteForm.querySelector("button");
+      button.disabled = true;
+      quoteStatus.textContent = "Sending...";
+      try {
+        const response = await fetch(quoteForm.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(quoteForm),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || String(result.success) === "false") throw new Error(result.message || "Send failed");
+        quoteForm.reset();
+        quoteStatus.textContent = "Thanks! Your request was sent. We'll reply by email soon.";
+      } catch (error) {
+        quoteStatus.textContent = "Sorry, that didn't go through. Please email cameron@electric-sundae.com.";
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     // Flip a flavor description below its card when it would run off the top of the viewport.
     document.querySelectorAll(".flavor-grid article").forEach((card) => {
